@@ -1,0 +1,125 @@
+// =============================================
+// قواعد أمان Firestore
+// =============================================
+// انسخ هذه القواعد إلى:
+// Firebase Console > Firestore > Rules
+// =============================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // =============================================
+    // دوال مساعدة
+    // =============================================
+    
+    // التحقق من تسجيل الدخول
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    // التحقق من ملكية المستخدم
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    // التحقق من صلاحيات الأدمن
+    function isAdmin() {
+      return isSignedIn() && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    // =============================================
+    // المنتجات - قراءة للجميع، تعديل للأدمن
+    // =============================================
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // =============================================
+    // الأقسام - قراءة للجميع، تعديل للأدمن
+    // =============================================
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // =============================================
+    // المستخدمين - قراءة/تعديل للمالك فقط
+    // =============================================
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isOwner(userId);
+      allow delete: if isAdmin();
+    }
+    
+    // =============================================
+    // سلة التسوق - للمستخدم فقط
+    // =============================================
+    match /carts/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+    
+    // =============================================
+    // المفضلة - للمستخدم فقط
+    // =============================================
+    match /wishlists/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+    
+    // =============================================
+    // الطلبات
+    // =============================================
+    match /orders/{orderId} {
+      // المستخدم يقرأ طلباته فقط، الأدمن يقرأ الكل
+      allow read: if isSignedIn() && 
+        (resource.data.userId == request.auth.uid || isAdmin());
+      
+      // المستخدم ينشئ طلب جديد
+      allow create: if isSignedIn() && 
+        request.resource.data.userId == request.auth.uid;
+      
+      // الأدمن فقط يحدث الطلبات
+      allow update: if isAdmin();
+      
+      // لا يمكن حذف الطلبات
+      allow delete: if false;
+    }
+    
+    // =============================================
+    // كوبونات الخصم - قراءة للجميع، تعديل للأدمن
+    // =============================================
+    match /coupons/{couponId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // =============================================
+    // شركات الشحن - قراءة للجميع، تعديل للأدمن
+    // =============================================
+    match /shipping/{shippingId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // =============================================
+    // الإعدادات - قراءة للجميع، تعديل للأدمن
+    // =============================================
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // =============================================
+    // التقييمات
+    // =============================================
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if isSignedIn() && 
+        resource.data.userId == request.auth.uid;
+    }
+  }
+}

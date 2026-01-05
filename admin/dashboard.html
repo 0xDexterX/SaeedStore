@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - متجر سعيد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1a1a2e; --secondary: #16213e; --accent: #e94560; --accent-light: #ff6b6b; --gold: #ffd700; --success: #00c853; --warning: #ffc107; --danger: #f44336; --info: #2196f3; --text-light: #edf2f4; --text-muted: #8d99ae; --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); --glass: rgba(255, 255, 255, 0.1); --card-bg: rgba(255, 255, 255, 0.05); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Tajawal', sans-serif; background: var(--bg-gradient); min-height: 100vh; color: var(--text-light); }
+        a { text-decoration: none; color: inherit; }
+        .admin-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: rgba(0, 0, 0, 0.3); border-left: 1px solid rgba(255, 255, 255, 0.1); position: fixed; top: 0; right: 0; height: 100vh; overflow-y: auto; }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .sidebar-logo { display: flex; align-items: center; gap: 0.5rem; font-family: 'Cairo', sans-serif; font-size: 1.3rem; font-weight: 700; }
+        .logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+        .sidebar-menu { padding: 1rem; }
+        .menu-title { font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); padding: 0.5rem 1rem; letter-spacing: 1px; }
+        .menu-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.8rem 1rem; border-radius: 8px; color: var(--text-muted); transition: all 0.3s; margin-bottom: 0.2rem; cursor: pointer; }
+        .menu-item:hover { background: var(--glass); color: var(--text-light); }
+        .menu-item.active { background: var(--accent); color: white; }
+        .menu-item .badge { margin-right: auto; background: var(--danger); color: white; padding: 0.15rem 0.4rem; border-radius: 8px; font-size: 0.65rem; }
+        .main-content { flex: 1; margin-right: 260px; padding: 1.5rem; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .admin-header h1 { font-family: 'Cairo', sans-serif; font-size: 1.5rem; }
+        .header-actions { display: flex; align-items: center; gap: 1rem; }
+        .admin-user { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.8rem 0.3rem 0.3rem; background: var(--glass); border-radius: 50px; }
+        .admin-avatar { width: 32px; height: 32px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-card { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 1.2rem; display: flex; align-items: center; gap: 1rem; }
+        .stat-icon { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .stat-icon.sales { background: rgba(233, 69, 96, 0.2); }
+        .stat-icon.orders { background: rgba(33, 150, 243, 0.2); }
+        .stat-icon.products { background: rgba(0, 200, 83, 0.2); }
+        .stat-icon.customers { background: rgba(255, 193, 7, 0.2); }
+        .stat-info h3 { font-size: 1.5rem; font-weight: 700; }
+        .stat-info p { color: var(--text-muted); font-size: 0.85rem; }
+        .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+        .card { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 1.2rem; }
+        .card h3 { font-size: 1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .card h3 a { color: var(--accent); font-size: 0.85rem; }
+        .chart-container { height: 200px; display: flex; align-items: flex-end; gap: 6px; }
+        .chart-bar { flex: 1; background: linear-gradient(180deg, var(--accent) 0%, var(--accent-light) 100%); border-radius: 4px 4px 0 0; min-height: 15px; transition: all 0.3s; }
+        .chart-bar:hover { opacity: 0.7; }
+        .order-item { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .order-avatar { width: 36px; height: 36px; background: var(--glass); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; }
+        .order-info { flex: 1; }
+        .order-info h4 { font-size: 0.9rem; margin-bottom: 0.1rem; }
+        .order-info p { font-size: 0.75rem; color: var(--text-muted); }
+        .order-amount { font-weight: 700; color: var(--gold); font-size: 0.9rem; }
+        .status { padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.7rem; font-weight: 600; }
+        .status.pending { background: rgba(255, 193, 7, 0.2); color: var(--warning); }
+        .status.processing { background: rgba(33, 150, 243, 0.2); color: var(--info); }
+        .status.shipped { background: rgba(156, 39, 176, 0.2); color: #ab47bc; }
+        .status.delivered { background: rgba(0, 200, 83, 0.2); color: var(--success); }
+        .status.cancelled { background: rgba(244, 67, 54, 0.2); color: var(--danger); }
+        .product-item { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .product-img { width: 40px; height: 40px; background: var(--glass); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .product-info { flex: 1; }
+        .product-info h4 { font-size: 0.85rem; }
+        .product-info p { font-size: 0.75rem; color: var(--text-muted); }
+        .product-sales { text-align: left; font-size: 0.85rem; }
+        .product-sales strong { color: var(--gold); }
+        .table-card { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; overflow: hidden; margin-top: 1.5rem; }
+        .table-header { padding: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+        .filters { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+        .filter-btn { padding: 0.4rem 0.8rem; background: var(--glass); border: none; border-radius: 20px; color: var(--text-muted); font-size: 0.8rem; cursor: pointer; font-family: 'Tajawal'; }
+        .filter-btn:hover, .filter-btn.active { background: var(--accent); color: white; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.8rem 1rem; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.85rem; }
+        th { background: rgba(255, 255, 255, 0.02); font-weight: 600; }
+        td { color: var(--text-muted); }
+        .action-btns { display: flex; gap: 0.3rem; }
+        .action-btn { width: 28px; height: 28px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+        .action-btn.view { background: rgba(33, 150, 243, 0.2); color: var(--info); }
+        .action-btn.confirm { background: rgba(0, 200, 83, 0.2); color: var(--success); }
+        .action-btn.cancel { background: rgba(244, 67, 54, 0.2); color: var(--danger); }
+        .btn { padding: 0.6rem 1.2rem; border: none; border-radius: 8px; font-family: 'Tajawal'; cursor: pointer; font-size: 0.9rem; }
+        .btn-primary { background: var(--accent); color: white; }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--secondary); border-radius: 12px; width: 90%; max-width: 500px; border: 1px solid rgba(255,255,255,0.1); }
+        .modal-header { padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; }
+        .modal-close { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+        .modal-body { padding: 1rem; }
+        .modal-footer { padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 0.5rem; justify-content: flex-end; }
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; margin-bottom: 0.3rem; font-size: 0.9rem; }
+        .form-control { width: 100%; padding: 0.7rem; background: var(--glass); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--text-light); font-family: 'Tajawal'; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .report-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .report-card { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.2rem; text-align: center; }
+        .report-card h4 { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+        .report-card .value { font-size: 1.5rem; font-weight: 700; color: var(--gold); }
+        .shipping-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+        .shipping-card { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.2rem; }
+        .shipping-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+        .shipping-logo { width: 50px; height: 50px; background: var(--glass); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .badge-status { padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; }
+        .badge-status.active { background: rgba(0,200,83,0.2); color: var(--success); }
+        .badge-status.inactive { background: rgba(244,67,54,0.2); color: var(--danger); }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--secondary); padding: 0.8rem 1.5rem; border-radius: 10px; border: 1px solid var(--success); opacity: 0; transition: all 0.3s; z-index: 3000; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .page { display: none; }
+        .page.active { display: block; }
+        @media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr; } .report-cards { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 800px) { .sidebar { transform: translateX(100%); } .main-content { margin-right: 0; } .stats-grid { grid-template-columns: 1fr 1fr; } .form-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo"><div class="logo-icon">🛍️</div> متجر سعيد</div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-title">الرئيسية</div>
+                <div class="menu-item active" onclick="showPage('dashboard', this)">📊 لوحة التحكم</div>
+                <div class="menu-title">إدارة المتجر</div>
+                <div class="menu-item" onclick="showPage('orders', this)">📦 الطلبات <span class="badge">3</span></div>
+                <div class="menu-item" onclick="showPage('products', this)">🏷️ المنتجات</div>
+                <div class="menu-item" onclick="showPage('customers', this)">👥 العملاء</div>
+                <div class="menu-title">المالية</div>
+                <div class="menu-item" onclick="showPage('sales', this)">💰 المبيعات</div>
+                <div class="menu-title">الإعدادات</div>
+                <div class="menu-item" onclick="showPage('shipping', this)">🚚 شركات الشحن</div>
+                <div class="menu-item" onclick="showPage('settings', this)">⚙️ الإعدادات</div>
+                <div class="menu-title">أخرى</div>
+                <a href="../index.html" class="menu-item">🏪 المتجر</a>
+                <div class="menu-item" onclick="logout()">🚪 خروج</div>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="admin-header">
+                <h1 id="pageTitle">لوحة التحكم</h1>
+                <div class="header-actions">
+                    <div class="admin-user"><div class="admin-avatar">س</div><span>سعيد</span></div>
+                </div>
+            </header>
+
+            <!-- Dashboard -->
+            <section class="page active" id="dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon sales">💰</div><div class="stat-info"><h3>8,500 ر.س</h3><p>مبيعات اليوم</p></div></div>
+                    <div class="stat-card"><div class="stat-icon orders">📦</div><div class="stat-info"><h3>3</h3><p>طلبات جديدة</p></div></div>
+                    <div class="stat-card"><div class="stat-icon products">🏷️</div><div class="stat-info"><h3>8</h3><p>منتج</p></div></div>
+                    <div class="stat-card"><div class="stat-icon customers">👥</div><div class="stat-info"><h3>156</h3><p>عميل</p></div></div>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h3>📈 المبيعات</h3>
+                        <div class="chart-container" id="chart"></div>
+                    </div>
+                    <div class="card">
+                        <h3>📦 آخر الطلبات <a href="#" onclick="showPage('orders')">الكل</a></h3>
+                        <div id="recentOrders"></div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top:1rem;">
+                    <h3>🏆 الأكثر مبيعاً</h3>
+                    <div id="topProducts"></div>
+                </div>
+            </section>
+
+            <!-- Orders -->
+            <section class="page" id="orders">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="filters">
+                            <button class="filter-btn active" onclick="filterOrders('all',this)">الكل</button>
+                            <button class="filter-btn" onclick="filterOrders('pending',this)">انتظار</button>
+                            <button class="filter-btn" onclick="filterOrders('processing',this)">تجهيز</button>
+                            <button class="filter-btn" onclick="filterOrders('shipped',this)">شحن</button>
+                            <button class="filter-btn" onclick="filterOrders('delivered',this)">تم</button>
+                        </div>
+                    </div>
+                    <table><thead><tr><th>#</th><th>العميل</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody id="ordersTable"></tbody></table>
+                </div>
+            </section>
+
+            <!-- Products -->
+            <section class="page" id="products">
+                <div style="display:flex;justify-content:space-between;margin-bottom:1rem;"><h2>المنتجات</h2><button class="btn btn-primary" onclick="openModal('productModal')">➕ إضافة</button></div>
+                <div class="table-card">
+                    <table><thead><tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th>المبيعات</th><th>إجراء</th></tr></thead><tbody id="productsTable"></tbody></table>
+                </div>
+            </section>
+
+            <!-- Sales -->
+            <section class="page" id="sales">
+                <div class="report-cards">
+                    <div class="report-card"><h4>اليوم</h4><div class="value">8,500 ر.س</div></div>
+                    <div class="report-card"><h4>الأسبوع</h4><div class="value">45,000 ر.س</div></div>
+                    <div class="report-card"><h4>الشهر</h4><div class="value">180,000 ر.س</div></div>
+                    <div class="report-card"><h4>السنة</h4><div class="value" style="color:var(--success)">2.1M ر.س</div></div>
+                </div>
+                <div class="table-card">
+                    <table><thead><tr><th>التاريخ</th><th>الطلبات</th><th>الإيرادات</th><th>الأرباح</th></tr></thead><tbody id="salesTable"></tbody></table>
+                </div>
+            </section>
+
+            <!-- Shipping -->
+            <section class="page" id="shipping">
+                <h2 style="margin-bottom:1rem;">شركات الشحن</h2>
+                <div class="shipping-grid" id="shippingGrid"></div>
+            </section>
+
+            <!-- Customers -->
+            <section class="page" id="customers">
+                <div class="table-card">
+                    <table><thead><tr><th>العميل</th><th>الهاتف</th><th>الطلبات</th><th>التسجيل</th></tr></thead><tbody id="customersTable"></tbody></table>
+                </div>
+            </section>
+
+            <!-- Settings -->
+            <section class="page" id="settings">
+                <div class="card">
+                    <h3>⚙️ الإعدادات</h3>
+                    <form onsubmit="saveSettings(event)">
+                        <div class="form-row">
+                            <div class="form-group"><label class="form-label">اسم المتجر</label><input class="form-control" value="متجر سعيد"></div>
+                            <div class="form-group"><label class="form-label">البريد</label><input class="form-control" value="info@saeedstore.com"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label class="form-label">الهاتف</label><input class="form-control" value="0500000000"></div>
+                            <div class="form-group"><label class="form-label">الضريبة %</label><input class="form-control" type="number" value="15"></div>
+                        </div>
+                        <button class="btn btn-primary">💾 حفظ</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>إضافة منتج</h3><button class="modal-close" onclick="closeModal('productModal')">✕</button></div>
+            <div class="modal-body">
+                <div class="form-row"><div class="form-group"><label class="form-label">الاسم</label><input class="form-control" id="pName"></div><div class="form-group"><label class="form-label">الفئة</label><select class="form-control"><option>إلكترونيات</option><option>أزياء</option></select></div></div>
+                <div class="form-row"><div class="form-group"><label class="form-label">السعر</label><input class="form-control" type="number" id="pPrice"></div><div class="form-group"><label class="form-label">المخزون</label><input class="form-control" type="number" id="pStock"></div></div>
+            </div>
+            <div class="modal-footer"><button class="btn" onclick="closeModal('productModal')">إلغاء</button><button class="btn btn-primary" onclick="addProduct()">حفظ</button></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const DB = {
+            orders: [
+                {id:1001,customer:"سارة",total:943,status:"delivered",date:"03-01"},
+                {id:1002,customer:"محمد",total:5175,status:"shipped",date:"03-10"},
+                {id:1003,customer:"أحمد",total:621,status:"pending",date:"03-14"},
+                {id:1004,customer:"فاطمة",total:541,status:"processing",date:"03-15"},
+                {id:1005,customer:"خالد",total:427,status:"pending",date:"03-15"}
+            ],
+            products: [
+                {id:1,name:"سماعات لاسلكية",price:299,stock:50,sold:89,emoji:"🎧"},
+                {id:2,name:"ساعة ذكية",price:499,stock:35,sold:178,emoji:"⌚"},
+                {id:3,name:"حقيبة جلد",price:350,stock:25,sold:67,emoji:"👜"},
+                {id:4,name:"نظارة شمسية",price:180,stock:100,sold:145,emoji:"🕶️"},
+                {id:5,name:"لابتوب",price:4500,stock:15,sold:23,emoji:"💻"}
+            ],
+            customers: [
+                {name:"سارة علي",phone:"055987****",orders:3,date:"2024-01"},
+                {name:"محمد خالد",phone:"054111****",orders:2,date:"2024-02"},
+                {name:"أحمد محمد",phone:"050123****",orders:1,date:"2024-03"}
+            ],
+            shipping: [
+                {id:"aramex",name:"أرامكس",logo:"🚚",rate:25,days:"2-4",active:true},
+                {id:"smsa",name:"SMSA",logo:"📦",rate:20,days:"1-3",active:true},
+                {id:"dhl",name:"DHL",logo:"✈️",rate:35,days:"1-2",active:false}
+            ]
+        };
+        const statusAr = {pending:"انتظار",processing:"تجهيز",shipped:"شحن",delivered:"تم",cancelled:"ملغي"};
+
+        function showPage(page, el) {
+            document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+            document.getElementById(page).classList.add('active');
+            document.querySelectorAll('.menu-item').forEach(m=>m.classList.remove('active'));
+            if(el) el.classList.add('active');
+            document.getElementById('pageTitle').textContent = {dashboard:'لوحة التحكم',orders:'الطلبات',products:'المنتجات',sales:'المبيعات',shipping:'الشحن',customers:'العملاء',settings:'الإعدادات'}[page];
+            loadData(page);
+        }
+
+        function loadData(page) {
+            if(page==='dashboard') { renderChart(); renderRecentOrders(); renderTopProducts(); }
+            if(page==='orders') renderOrders();
+            if(page==='products') renderProducts();
+            if(page==='sales') renderSales();
+            if(page==='shipping') renderShipping();
+            if(page==='customers') renderCustomers();
+        }
+
+        function renderChart() {
+            const c = document.getElementById('chart');
+            let bars = '';
+            for(let i=0;i<12;i++) bars += '<div class="chart-bar" style="height:'+(30+Math.random()*70)+'%"></div>';
+            c.innerHTML = bars;
+        }
+
+        function renderRecentOrders() {
+            document.getElementById('recentOrders').innerHTML = DB.orders.slice(0,4).map(o=>`
+                <div class="order-item">
+                    <div class="order-avatar">${o.customer[0]}</div>
+                    <div class="order-info"><h4>${o.customer}</h4><p>#${o.id}</p></div>
+                    <span class="status ${o.status}">${statusAr[o.status]}</span>
+                    <span class="order-amount">${o.total} ر.س</span>
+                </div>
+            `).join('');
+        }
+
+        function renderTopProducts() {
+            document.getElementById('topProducts').innerHTML = DB.products.sort((a,b)=>b.sold-a.sold).slice(0,4).map(p=>`
+                <div class="product-item">
+                    <div class="product-img">${p.emoji}</div>
+                    <div class="product-info"><h4>${p.name}</h4><p>${p.price} ر.س</p></div>
+                    <div class="product-sales"><strong>${p.sold}</strong> مبيعة</div>
+                </div>
+            `).join('');
+        }
+
+        function renderOrders(filter='all') {
+            const orders = filter==='all' ? DB.orders : DB.orders.filter(o=>o.status===filter);
+            document.getElementById('ordersTable').innerHTML = orders.map(o=>`
+                <tr>
+                    <td>#${o.id}</td>
+                    <td>${o.customer}</td>
+                    <td>${o.total} ر.س</td>
+                    <td><span class="status ${o.status}">${statusAr[o.status]}</span></td>
+                    <td>${o.date}</td>
+                    <td><div class="action-btns">
+                        <button class="action-btn view">👁</button>
+                        ${o.status==='pending'?'<button class="action-btn confirm" onclick="confirmOrder('+o.id+')">✓</button><button class="action-btn cancel" onclick="cancelOrder('+o.id+')">✕</button>':''}
+                    </div></td>
+                </tr>
+            `).join('');
+        }
+
+        function filterOrders(f,el) {
+            document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+            el.classList.add('active');
+            renderOrders(f);
+        }
+
+        function confirmOrder(id) { DB.orders.find(o=>o.id===id).status='processing'; renderOrders(); toast('تم تأكيد الطلب'); }
+        function cancelOrder(id) { DB.orders.find(o=>o.id===id).status='cancelled'; renderOrders(); toast('تم إلغاء الطلب'); }
+
+        function renderProducts() {
+            document.getElementById('productsTable').innerHTML = DB.products.map(p=>`
+                <tr>
+                    <td><span style="font-size:1.2rem">${p.emoji}</span> ${p.name}</td>
+                    <td>${p.price} ر.س</td>
+                    <td>${p.stock}</td>
+                    <td>${p.sold}</td>
+                    <td><div class="action-btns"><button class="action-btn view">✏️</button><button class="action-btn cancel" onclick="deleteProduct(${p.id})">🗑️</button></div></td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteProduct(id) { DB.products = DB.products.filter(p=>p.id!==id); renderProducts(); toast('تم الحذف'); }
+
+        function addProduct() {
+            DB.products.push({id:Date.now(),name:document.getElementById('pName').value,price:+document.getElementById('pPrice').value,stock:+document.getElementById('pStock').value,sold:0,emoji:"📦"});
+            closeModal('productModal'); renderProducts(); toast('تم الإضافة');
+        }
+
+        function renderSales() {
+            let html = '';
+            for(let i=0;i<10;i++) html += `<tr><td>2024-03-${15-i}</td><td>${5+Math.floor(Math.random()*15)}</td><td>${(2000+Math.floor(Math.random()*8000)).toLocaleString()} ر.س</td><td style="color:var(--success)">${(500+Math.floor(Math.random()*2500)).toLocaleString()} ر.س</td></tr>`;
+            document.getElementById('salesTable').innerHTML = html;
+        }
+
+        function renderShipping() {
+            document.getElementById('shippingGrid').innerHTML = DB.shipping.map(s=>`
+                <div class="shipping-card">
+                    <div class="shipping-header">
+                        <div class="shipping-logo">${s.logo}</div>
+                        <div><h4>${s.name}</h4><p style="color:var(--text-muted);font-size:0.8rem">${s.days} أيام • ${s.rate} ر.س</p></div>
+                        <span class="badge-status ${s.active?'active':'inactive'}" style="margin-right:auto">${s.active?'مفعل':'معطل'}</span>
+                    </div>
+                    <button class="btn" style="width:100%;background:${s.active?'var(--danger)':'var(--success)'};color:white" onclick="toggleShip('${s.id}')">${s.active?'تعطيل':'تفعيل'}</button>
+                </div>
+            `).join('');
+        }
+
+        function toggleShip(id) { const s=DB.shipping.find(x=>x.id===id); s.active=!s.active; renderShipping(); toast(s.active?'تم التفعيل':'تم التعطيل'); }
+
+        function renderCustomers() {
+            document.getElementById('customersTable').innerHTML = DB.customers.map(c=>`<tr><td>${c.name}</td><td>${c.phone}</td><td>${c.orders}</td><td>${c.date}</td></tr>`).join('');
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+        function saveSettings(e) { e.preventDefault(); toast('تم الحفظ'); }
+        function logout() { window.location.href='../login.html'; }
+
+        // Init
+        loadData('dashboard');
+    </script>
+</body>
+</html>
